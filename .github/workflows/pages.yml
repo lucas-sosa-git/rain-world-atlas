@@ -26,6 +26,13 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      - name: Include IndexNow verification file
+        env:
+          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+        run: |
+          if [ -n "$INDEXNOW_KEY" ]; then
+            printf '%s' "$INDEXNOW_KEY" > "dist/$INDEXNOW_KEY.txt"
+          fi
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
@@ -40,3 +47,25 @@ jobs:
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
+      - name: Notify IndexNow of published pages
+        if: success()
+        continue-on-error: true
+        env:
+          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+        run: |
+          if [ -z "$INDEXNOW_KEY" ]; then
+            echo 'IndexNow is not configured.'
+            exit 0
+          fi
+          site='https://lucas-sosa-git.github.io/rain-world-atlas/'
+          key_location="$site$INDEXNOW_KEY.txt"
+          curl --fail --silent --output /dev/null --retry 6 --retry-all-errors --retry-delay 5 "$key_location"
+          status=$(jq -n --arg key "$INDEXNOW_KEY" --arg keyLocation "$key_location" --arg site "$site" \
+            '{host: "lucas-sosa-git.github.io", key: $key, keyLocation: $keyLocation, urlList: [$site, ($site + "guia/"), ($site + "en/")]}' \
+            | curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
+              -H 'Content-Type: application/json' --data-binary @- https://api.indexnow.org/indexnow)
+          echo "IndexNow response: $status"
+          case "$status" in
+            200|202) ;;
+            *) exit 1 ;;
+          esac

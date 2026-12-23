@@ -75,5 +75,5 @@ npm run test:portable
 
 La compilación estática queda en **dist**. El comando portable genera **Rain World - Atlas.html** en la raíz. Para regenerar los datos desde cero se requieren Python, requests y scipy. Ejecutá primero **python scripts/fetch.py** y después **python scripts/compile.py**. Las descargas intermedias quedan en **research**. El servidor y el HTML ya cuentan con los datos compilados de **public/maps** y **src/campaigns.json**.
 
-El sitio se publica en GitHub Pages automáticamente con cada cambio en `main`. `npm run build` genera también las guías públicas en español e inglés, el sitemap XML y el archivo `llms.txt`.
+El sitio se publica en GitHub Pages automáticamente con cada cambio en `main`. `npm run build` genera también las guías públicas en español e inglés, el sitemap XML y el archivo `llms.txt`. El workflow notifica a IndexNow tras el despliegue si se ha configurado el secreto `INDEXNOW_KEY` del repositorio.
 
